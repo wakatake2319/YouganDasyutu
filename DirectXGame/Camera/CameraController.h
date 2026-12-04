@@ -33,7 +33,7 @@ public:
 	void SetCameraToStageView(Camera* targetCamera);
 
 	// カメラ移動範囲
-	void SetMovableArea(Rect area) { movableArea_ = area; }
+	void SetMovableArea(const Rect area) { movableArea_ = area; }
 
 private:
 	// カメラ

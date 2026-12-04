@@ -77,19 +77,9 @@ void Enemy::Draw() {
 	model_->Draw(worldTransform_, *camera_);
 }
 
-Vector3 Enemy::GetWorldPosition() {
-	// ワールド座標を入れる変数
-	Vector3 worldPos;
-	// ワールド行列の平行移動成分を取得（ワールド座標）
-	worldPos.x = worldTransform_.matWorld_.m[3][0];
-	worldPos.y = worldTransform_.matWorld_.m[3][1];
-	worldPos.z = worldTransform_.matWorld_.m[3][2];
-	return worldPos;
-}
-
 AABB Enemy::GetAABB() {
 
-	Vector3 worldPos = GetWorldPosition();
+	Vector3 worldPos = GetWorldPosition(worldTransform_);
 
 	AABB aabb;
 
@@ -129,14 +119,7 @@ void Enemy::BehaviorRootUpdate() {
 		walkTimer_ = 0.0f;
 		velocity_ *= -1.0f;
 
-		// 反転後の向きに合わせて回転を設定する
-		if (velocity_.x > 0.0f) {
-			// 右向き
-			baseRotationY_ = std::numbers::pi_v<float> / 2.0f;
-		} else {
-			// 左向き
-			baseRotationY_ = std::numbers::pi_v<float> * 3.0f / 2.0f;
-		}
+		UpdateDirectionFromVelocity();
 	}
 
 	// 移動
@@ -171,11 +154,7 @@ void Enemy::BehaviorRootUpdate() {
 	if (collisionMapInfo.wallContact) {
 		velocity_.x *= -1.0f;
 
-		if (velocity_.x > 0.0f) {
-			baseRotationY_ = std::numbers::pi_v<float> / 2.0f;
-		} else {
-			baseRotationY_ = std::numbers::pi_v<float> * 3.0f / 2.0f;
-		}
+		UpdateDirectionFromVelocity();
 	}
 
 	// 歩行アニメーション
@@ -421,3 +400,14 @@ bool Enemy::IsGroundAhead() {
 }
 
 void Enemy::SetMoveVector(const Vector3& moveVector) { velocity_ = moveVector; }
+
+// 反転方向の更新
+void Enemy::UpdateDirectionFromVelocity() {
+	if (velocity_.x > 0.0f) {
+		// 右向き
+		baseRotationY_ = std::numbers::pi_v<float> / 2.0f;
+	} else if (velocity_.x < 0.0f) {
+		// 左向き
+		baseRotationY_ = std::numbers::pi_v<float> * 3.0f / 2.0f;
+	}
+}

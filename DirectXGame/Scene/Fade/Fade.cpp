@@ -1,7 +1,7 @@
 #include "Fade.h"
 using namespace KamataEngine;
 
-Fade::Fade(std::function<void()> onFadeOut, int fadeOutFrames, int fadeInFrames) : fadeOutFrames_(fadeOutFrames), fadeInFrames_(fadeInFrames), onFadeOut_(onFadeOut) {
+Fade::Fade(const std::function<void()> onFadeOut, int fadeOutFrames, int fadeInFrames) : fadeOutFrames_(fadeOutFrames), fadeInFrames_(fadeInFrames), onFadeOut_(onFadeOut) {
 	currentFrame_ = 0;
 	alpha_ = 0.0f;
 	finished_ = false;

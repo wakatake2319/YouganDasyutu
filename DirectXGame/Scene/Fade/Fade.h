@@ -5,7 +5,7 @@
 
 class Fade : public TransitionBase {
 public:
-	Fade(std::function<void()> onFadeOut = nullptr, int fadeOutFrames = 60, int fadeInFrames = 30);
+	Fade(const std::function<void()> onFadeOut = nullptr, int fadeOutFrames = 60, int fadeInFrames = 30);
 	~Fade() override;
 
 	void Initialize() override;

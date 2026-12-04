@@ -13,6 +13,7 @@
 #include "Enemy.h"
 #include "EnemySpawner.h"
 #include "NormalEnemyFactory.h"
+#include "StageData.h"
 
 class GameScene : public SceneBase {
 public:
@@ -98,6 +99,7 @@ private:
 	Enemy* enemy_ = nullptr;
 	Model* enemy_model_ = nullptr;
 	std::list<Enemy*> enemies_;
+	bool isStopEnemy_ = false;
 
 	// カメラコントローラー
 	CameraController* cameraController_ = nullptr;
@@ -162,5 +164,6 @@ private:
 
 	// 敵工場
 	NormalEnemyFactory* normalEnemyFactory_ = nullptr;
+
 
 };

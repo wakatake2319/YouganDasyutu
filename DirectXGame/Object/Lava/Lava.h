@@ -16,8 +16,7 @@ public:
 	// 描画
 	void Draw();
 
-	// ワールド座標を取得
-	Vector3 GetWorldPosition();
+	const WorldTransform& GetWorldTransform() const { return worldTransform_; }
 
 	// AABB取得関数
 	AABB GetAABB();

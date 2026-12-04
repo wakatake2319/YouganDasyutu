@@ -16,7 +16,7 @@ void SceneTransition::Initialize() { RegisterTransition("Fade", make_unique<Fade
 
 void SceneTransition::RegisterTransition(const string& name, unique_ptr<TransitionBase> transition) { transitions_[name] = move(transition); }
 
-void SceneTransition::StartTransition(const string& name, function<void()> onTransition) {
+void SceneTransition::StartTransition(const string& name, const function<void()> onTransition) {
 	auto it = transitions_.find(name);
 	if (it != transitions_.end()) {
 		if (name == "Fade") {

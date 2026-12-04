@@ -35,8 +35,7 @@ public:
 	// 描画
 	void Draw();
 
-	// ワールド座標を取得
-	Vector3 GetWorldPosition();
+	const WorldTransform& GetWorldTransform() const { return worldTransform_; }
 
 	// AABB取得関数
 	AABB GetAABB();
@@ -85,6 +84,9 @@ public:
 
 	// 移動方向の取得
 	void SetPosition(const Vector3& position) { worldTransform_.translation_ = position; }
+
+	// 反転方向の更新
+	void UpdateDirectionFromVelocity();
 
 private:
 	// ワールド変換データ

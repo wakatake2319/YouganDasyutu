@@ -22,9 +22,6 @@ public:
 	// 描画
 	void Draw();
 
-	// ワールド座標を取得
-	Vector3 GetWorldPosition();
-
 	// AABB取得関数
 	AABB GetAABB();
 

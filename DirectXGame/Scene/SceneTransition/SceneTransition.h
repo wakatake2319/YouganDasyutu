@@ -12,7 +12,7 @@ public:
 
 	void Initialize();
 	void RegisterTransition(const std::string& name, std::unique_ptr<TransitionBase> transition);
-	void StartTransition(const std::string& name, std::function<void()> onTransition = nullptr);
+	void StartTransition(const std::string& name, const std::function<void()> onTransition = nullptr);
 
 	// 更新
 	void Update();

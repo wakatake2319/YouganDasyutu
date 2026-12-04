@@ -11,6 +11,7 @@ class TitleMainState;
 class CreditState;
 class StageSelectState;
 class GameDescriptionState;
+class BuckTitle;
 
 class TitleScene : public SceneBase {
 public:
@@ -39,6 +40,7 @@ private:
 	friend class CreditState;
 	friend class StageSelectState;
 	friend class GameDescriptionState;
+	friend class BuckTitle;
 
 	static inline const float kTimeTitleMove = 0.5f;
 

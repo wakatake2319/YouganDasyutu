@@ -59,9 +59,6 @@ public:
 	// マップチップフィールド
 	void SetMapChipField(MapChipField* mapchipField) { mapchipField_ = mapchipField; }
 
-	// ワールド座標を取得
-	Vector3 GetWorldPosition();
-
 	// AABB取得関数
 	AABB GetAABB();
 
@@ -150,6 +147,11 @@ private:
 	static inline const int kAirJumpLag = 3;
 	// 空中ジャンプまでのラグタイマー
 	int airJumpLagTimer = 0;
+	// 地上と空中での慣性移動をまとめるもの
+	float accelerationValue;
+	// 地上と空中での減速をまとめるもの
+	float attenuationValue;
+
 
 	// ===============================
 	// 振り向き
@@ -266,4 +268,5 @@ private:
 	// 攻撃時にのけぞる
 	float attackRecoilX_ = 0.0f;
 	float baseRotationX_ = 0.0f;
+
 };

@@ -58,34 +58,16 @@ void GameScene::Initialize() {
 
 #pragma region ステージの取得
 	stage = SceneManager::GetInstance()->GetStage();
-	std::string mapCsv;
+	//std::string mapCsv;
 
 	//stage = SceneManager::GetInstance()->GetStage();
 
-	switch (stage) {
-	case 0:
-		mapCsv = "Resources/map/map1.csv";
-		coinNumber_ = 2;
-		break;
+	// ステージデータを取得
+	const MapData& mapData = kStageData[stage];
 
-	case 1:
-		mapCsv = "Resources/map/map2.csv";
-		coinNumber_ = 3;
-		break;
-
-	case 2:
-		mapCsv = "Resources/map/map3.csv";
-		coinNumber_ = 4;
-		break;
-	case 3:
-		mapCsv = "Resources/map/map4.csv";
-		coinNumber_ = 6;
-		break;
-	case 4:
-		mapCsv = "Resources/map/map5.csv";
-		coinNumber_ = 7;
-		break;
-	}
+	// CSVファイルとコイン数を設定
+	std::string mapCsv = mapData.mapCsv;
+	coinNumber_ = mapData.coinNumber;
 
 #pragma endregion
 
@@ -195,26 +177,28 @@ void GameScene::Initialize() {
 	// 敵工場をEnemySpawnerに設定
 	enemySpawner_->SetEnemyFactory(normalEnemyFactory_);
 
-	std::string PopEnemyCsv;
+	//std::string PopEnemyCsv;
+	//
+	//switch (stage) {
+	//case 0:
+	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap1.csv";
+	//	break;
+	//case 1:
+	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap2.csv";
+	//	break;
+	//case 2:
+	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap3.csv";
+	//	break;
+	//case 3:
+	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap4.csv";
+	//	break;
+	//case 4:
+	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap5.csv";
+	//	break;
+	//}
+	std::string enemyPopCsv = mapData.enemyPopCsv;
 
-	switch (stage) {
-	case 0:
-		PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap1.csv";
-		break;
-	case 1:
-		PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap2.csv";
-		break;
-	case 2:
-		PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap3.csv";
-		break;
-	case 3:
-		PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap4.csv";
-		break;
-	case 4:
-		PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap5.csv";
-		break;
-	}
-	enemySpawner_->SetEnemyFile(PopEnemyCsv);
+	enemySpawner_->SetEnemyFile(enemyPopCsv);
 
 	// マップに対応した敵配置CSVを読み込む
 	enemySpawner_->LoadEnemySpawnData(enemySpawner_->GetEnemyFile());
@@ -224,7 +208,7 @@ void GameScene::Initialize() {
 #pragma endregion
 
 	// 自キャラの座標を取得
-	const Vector3& deathParticlesPosition = player_->GetWorldPosition();
+	const Vector3& deathParticlesPosition = GetWorldPosition(player_->GetWorldTransform());
 	// デスパーティクルの初期化
 	deathParticles_ = new DeathParticles;
 	deathParticles_->Initialize(deathParticle_model_, &camera_, deathParticlesPosition);
@@ -324,42 +308,18 @@ void GameScene::Update() {
 	// プレイヤーの更新
 	player_->Update();
 
+
 	// 敵の更新
-	for (Enemy* enemy : enemies_) {
-		enemy->Update();
+	if (!isStopEnemy_) {
+		for (Enemy* enemy : enemies_) {
+			enemy->Update();
+		}
 	}
 
 	// ゴールの更新
 	if (goal_ && isGoalInitialized_) {
-		switch (stage) {
-		case 0:
-			if (currentGetCoinCount >= 2) {
-				goal_->Update();
-			}
-			break;
-
-		case 1:
-			if (currentGetCoinCount >= 3) {
-				goal_->Update();
-			}
-			break;
-
-		case 2:
-			if (currentGetCoinCount >= 4) {
-				goal_->Update();
-			}
-			break;
-
-		case 3:
-			if (currentGetCoinCount >= 6) {
-				goal_->Update();
-			}
-			break;
-		case 4:
-			if (currentGetCoinCount >= 7) {
-				goal_->Update();
-			}
-			break;
+		if (currentGetCoinCount >= kGoalCoinData[stage].requiredCoinCount) {
+			goal_->Update();
 		}
 	}
 
@@ -507,33 +467,11 @@ void GameScene::Update() {
 
 	// CSV保存と読み込みのボタン
 	if (ImGui::Button("Save CSV")) {
-		if (stage == 0) {
-			mapChipField_->SaveMapChipCsv("Resources/map/map1.csv");
-		} else if (stage == 1) {
-			mapChipField_->SaveMapChipCsv("Resources/map/map2.csv");
-		} else if (stage == 2) {
-			mapChipField_->SaveMapChipCsv("Resources/map/map3.csv");
-		} else if (stage == 3) {
-			mapChipField_->SaveMapChipCsv("Resources/map/map4.csv");
-		} else if (stage == 4) {
-			mapChipField_->SaveMapChipCsv("Resources/map/map5.csv");
-		}
-		//mapChipField_->SaveMapChipCsv("Resources/blocks.csv");
+		mapChipField_->SaveMapChipCsv(kMapCSVSaveData[stage].saveMapCsv);
 	}
 
 	if (ImGui::Button("Reload CSV")) {
-		if (stage == 0) {
-			mapChipField_->LoadMapChipCsv("Resources/map/map1.csv");
-		} else if (stage == 1) {
-			mapChipField_->LoadMapChipCsv("Resources/map/map2.csv");
-		} else if (stage == 2) {
-			mapChipField_->LoadMapChipCsv("Resources/map/map3.csv");
-		} else if (stage == 3) {
-			mapChipField_->LoadMapChipCsv("Resources/map/map4.csv");
-		} else if (stage == 4) {
-			mapChipField_->LoadMapChipCsv("Resources/map/map5.csv");
-		}
-		//mapChipField_->LoadMapChipCsv("Resources/blocks.csv");
+		mapChipField_->LoadMapChipCsv(kMapCSVLoadData[stage].loadMapCsv);
 		GenerateBlocks();
 		GenerateCoins();
 		GenerateGoal();
@@ -552,17 +490,17 @@ void GameScene::Update() {
 #pragma endregion
 
 	ImGui::Begin("LavaPosition");
-	ImGui::Text("Lava Position: (%.2f, %.2f, %.2f)", lava_->GetWorldPosition().x, lava_->GetWorldPosition().y, lava_->GetWorldPosition().z);
+	ImGui::Text("Lava Position: (%.2f, %.2f, %.2f)", GetWorldPosition(lava_->GetWorldTransform()).x, GetWorldPosition(lava_->GetWorldTransform()).y, GetWorldPosition(lava_->GetWorldTransform()).z);
 	ImGui::End();
 
 	ImGui::Begin("PlayerPosition");
-	ImGui::Text("Player Position: (%.2f, %.2f, %.2f)", player_->GetWorldPosition().x, player_->GetWorldPosition().y, player_->GetWorldPosition().z);
+	ImGui::Text("Player Position: (%.2f, %.2f, %.2f)", GetWorldPosition(player_->GetWorldTransform()).x, GetWorldPosition(player_->GetWorldTransform()).y, GetWorldPosition(player_->GetWorldTransform()).z);
 	ImGui::End();
 
 	// 敵の座標を表示するウィンドウ
 	for (Enemy* enemy : enemies_) {
 		ImGui::Begin("Enemy Positions");
-		ImGui::Text("Enemy Position: (%.2f, %.2f, %.2f)", enemy->GetWorldPosition().x, enemy->GetWorldPosition().y, enemy->GetWorldPosition().z);
+		ImGui::Text("Enemy Position: (%.2f, %.2f, %.2f)", GetWorldPosition(enemy->GetWorldTransform()).x, GetWorldPosition(enemy->GetWorldTransform()).y, GetWorldPosition(enemy->GetWorldTransform()).z);
 		ImGui::End();
 	}
 
@@ -585,11 +523,11 @@ void GameScene::Update() {
 	}
 
 	// プレイヤーがある程度下まで来た場合、溶岩を動かす
-	if (player_->GetWorldPosition().y < 90.0f) {
+	if (GetWorldPosition(player_->GetWorldTransform()).y < 90.0f) {
 		isLavaMoving_ = true;
 	}  
 
-	if (lava_->GetWorldPosition().y >= 95.5f) {
+	if (GetWorldPosition(lava_->GetWorldTransform()).y >= 95.5f) {
 		isFakeLavaMoving_ = true;
 	} else {
 		isFakeLavaMoving_ = false;
@@ -626,50 +564,17 @@ void GameScene::Update() {
 		isLavaStoppedCounter_ += 1.0f / 60.0f;
 	} 
 
-	switch (stage) {
-	case 0:
-		if (isLavaStoppedCounter_ > 0.5f) {
-			isLavaStopped_ = false;
-			isCoinGet_ = false;
-			isLavaStoppedCounter_ = 0.0f;
-		}
-		break;
-
-	case 1:
-		if (isLavaStoppedCounter_ > 1.0f) {
-			isLavaStopped_ = false;
-			isCoinGet_ = false;
-			isLavaStoppedCounter_ = 0.0f;
-		}
-		break;
-
-	case 2:
-		if (isLavaStoppedCounter_ > 2.0f) {
-			isLavaStopped_ = false;
-			isCoinGet_ = false;
-			isLavaStoppedCounter_ = 0.0f;
-		}
-		break;
-
-	case 3:
-		if (isLavaStoppedCounter_ > 0.5f) {
-			isLavaStopped_ = false;
-			isCoinGet_ = false;
-			isLavaStoppedCounter_ = 0.0f;
-		}
-		break;
-
-	case 4:
-		if (isLavaStoppedCounter_ > 0.075f) {
-			isLavaStopped_ = false;
-			isCoinGet_ = false;
-			isLavaStoppedCounter_ = 0.0f;
-		}
-		break;
+	// 溶岩停止時間の判定
+	if (isLavaStoppedCounter_ > kLavaStopData[stage].stopTime) {
+		isLavaStopped_ = false;
+		isCoinGet_ = false;
+		isLavaStoppedCounter_ = 0.0f;
 	}
 
+	// プレイヤーがゴールした時
 	if (player_->IsGoalGet()) {
 		isLavaStopped_ = true;
+		isStopEnemy_ = true;
 	}
 
 	if (isLavaMoving_ || isFakeLavaMoving_) {
@@ -688,7 +593,7 @@ void GameScene::Update() {
 		assert(deathParticles_ != nullptr);
 		if (!isPlayerDead_) {
 			isPlayerDead_ = true;
-			deathParticles_->StartPosition(player_->GetWorldPosition());
+			deathParticles_->StartPosition(GetWorldPosition(player_->GetWorldTransform()));
 		}
 
 		deathParticles_->Update();
@@ -748,34 +653,8 @@ void GameScene::Draw() {
 
 	// ゴールの描画
 	if (goal_ && !goal_->IsGet() && isGoalInitialized_) {
-		switch (stage) {
-		case 0:
-			if (currentGetCoinCount >= 2) {
-				goal_->Draw();
-			}
-			break;
-
-		case 1:
-			if (currentGetCoinCount >= 3) {
-				goal_->Draw();
-			}
-			break;
-
-		case 2:
-			if (currentGetCoinCount >= 4) {
-				goal_->Draw();
-			}
-			break;
-		case 3:
-			if (currentGetCoinCount >= 6) {
-				goal_->Draw();
-			}
-			break;
-		case 4:
-			if (currentGetCoinCount >= 7) {
-				goal_->Draw();
-			}
-			break;
+		if (currentGetCoinCount >= kGoalCoinData[stage].requiredCoinCount) {
+			goal_->Draw();
 		}
 	}
 

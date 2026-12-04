@@ -281,69 +281,84 @@ void Player::Initialize(Model* model, Model * modelAttack,Camera * camera, const
 // 移動
 void Player::InputMove() {
 
+	// キー入力の状態を保持する変数
+	Input* input = Input::GetInstance();
+	bool isRight = input->PushKey(DIK_D) || input->PushKey(DIK_RIGHT);
+	bool isLeft = input->PushKey(DIK_A) || input->PushKey(DIK_LEFT);
+
+
 	// ゴールしていない時
 	if (!isGoalGet_) {
 
-		// 接地状態
 		if (onGround_) {
+			accelerationValue = kAcceleration;
+			attenuationValue = kAtteleration;
+		} else {
+			accelerationValue = kAccelerationOnSky;
+			attenuationValue = kAttelerationOnsky;
+		}
 
-			// =========================
-			// 移動入力
-			// =========================
-			if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_LEFT) || Input::GetInstance()->PushKey(DIK_D) || Input::GetInstance()->PushKey(DIK_A)) {
 
-				// 左右加速
-				Vector3 acceleration = {};
-				if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_D)) {
-					// 左移動中の右入力
-					if (velocity_.x < 0.0f) {
-						// 速度と逆方向に入力中は急ブレーキ
-						velocity_.x *= (1.0f - kAtteleration);
-					}
 
-					// 移動
-					acceleration.x += kAcceleration;
-
-					// 左右状態切り替え
-					if (lrDirection_ != LRDirection::kRight) {
-						lrDirection_ = LRDirection::kRight;
-						// 旋回開始時の角度を記録する
-						turnFirstRotationY_ = worldTransform_.rotation_.y;
-						// 旋回タイマーに時間を設定する
-						turnTimer_ = kTimeTurn;
-					}
-
-				} else if (Input::GetInstance()->PushKey(DIK_LEFT) || Input::GetInstance()->PushKey(DIK_A)) {
-
-					// 右移動中の左入力
-					if (velocity_.x > 0.0f) {
-						// 速度と逆方向に入力中は急ブレーキ
-						velocity_.x *= (1.0f - kAtteleration);
-					}
-					// 移動
-					acceleration.x -= kAcceleration;
-
-					// 左右状態切り替え
-					if (lrDirection_ != LRDirection::kLeft) {
-						lrDirection_ = LRDirection::kLeft;
-						// 旋回開始時の角度を記録する
-						turnFirstRotationY_ = worldTransform_.rotation_.y;
-						// 旋回タイマーに時間を設定する
-						turnTimer_ = kTimeTurn;
-					}
+		// =========================
+		// 移動入力
+		// =========================
+		if (isRight || isLeft) {
+			// 左右加速
+			Vector3 acceleration = {};
+			if (isRight) {
+				// 左移動中の右入力
+				if (velocity_.x < 0.0f) {
+					// 速度と逆方向に入力中は急ブレーキ
+					velocity_.x *= (1.0f - attenuationValue);
 				}
 
-				// 加速/減速
-				velocity_ += acceleration;
+				// 移動
+				acceleration.x += accelerationValue;
 
-				// 最大速度の制限
-				velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
+				// 左右状態切り替え
+				if (lrDirection_ != LRDirection::kRight) {
+					lrDirection_ = LRDirection::kRight;
+					// 旋回開始時の角度を記録する
+					turnFirstRotationY_ = worldTransform_.rotation_.y;
+					// 旋回タイマーに時間を設定する
+					turnTimer_ = kTimeTurn;
+				}
 
-			} else {
+			} else if (isLeft) {
 
-				// 移動入力をしてない場合は減衰させる
-				velocity_.x *= (1.0f - kAtteleration);
+				// 右移動中の左入力
+				if (velocity_.x > 0.0f) {
+					// 速度と逆方向に入力中は急ブレーキ
+					velocity_.x *= (1.0f - attenuationValue);
+				}
+				// 移動
+				acceleration.x -= accelerationValue;
+
+				// 左右状態切り替え
+				if (lrDirection_ != LRDirection::kLeft) {
+					lrDirection_ = LRDirection::kLeft;
+					// 旋回開始時の角度を記録する
+					turnFirstRotationY_ = worldTransform_.rotation_.y;
+					// 旋回タイマーに時間を設定する
+					turnTimer_ = kTimeTurn;
+				}
 			}
+
+			// 加速/減速
+			velocity_ += acceleration;
+
+			// 最大速度の制限
+			velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
+
+		} else {
+
+			// 移動入力をしてない場合は減衰させる
+			velocity_.x *= (1.0f - attenuationValue);
+		}
+
+		// 接地状態
+		if (onGround_) {
 
 			// =========================
 			// ジャンプ入力　地上時
@@ -358,60 +373,6 @@ void Player::InputMove() {
 			// 空中にいる時
 			// ========================
 
-			if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_LEFT) || Input::GetInstance()->PushKey(DIK_D) || Input::GetInstance()->PushKey(DIK_A)) {
-
-				// 左右加速
-				Vector3 acceleration = {};
-				if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_D)) {
-					// 左移動中の右入力
-					if (velocity_.x < 0.0f) {
-						// 速度と逆方向に入力中は急ブレーキ
-						velocity_.x *= (1.0f - kAttelerationOnsky);
-					}
-
-					// 移動
-					acceleration.x += kAccelerationOnSky;
-
-					// 左右状態切り替え
-					if (lrDirection_ != LRDirection::kRight) {
-						lrDirection_ = LRDirection::kRight;
-						// 旋回開始時の角度を記録する
-						turnFirstRotationY_ = worldTransform_.rotation_.y;
-						// 旋回タイマーに時間を設定する
-						turnTimer_ = kTimeTurn;
-					}
-
-				} else if (Input::GetInstance()->PushKey(DIK_LEFT) || Input::GetInstance()->PushKey(DIK_A)) {
-
-					// 右移動中の左入力
-					if (velocity_.x > 0.0f) {
-						// 速度と逆方向に入力中は急ブレーキ
-						velocity_.x *= (1.0f - kAttelerationOnsky);
-					}
-					// 移動
-					acceleration.x -= kAccelerationOnSky;
-
-					// 左右状態切り替え
-					if (lrDirection_ != LRDirection::kLeft) {
-						lrDirection_ = LRDirection::kLeft;
-						// 旋回開始時の角度を記録する
-						turnFirstRotationY_ = worldTransform_.rotation_.y;
-						// 旋回タイマーに時間を設定する
-						turnTimer_ = kTimeTurn;
-					}
-				}
-
-				// 加速/減速
-				velocity_ += acceleration;
-
-				// 最大速度の制限
-				velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
-
-			} else {
-
-				// 移動入力をしてない場合は減衰させる
-				velocity_.x *= (1.0f - kAttelerationOnsky);
-			}
 
 			// 毎フレーム処理（タイマー減少）
 			if (airJumpLagTimer > 0) {
@@ -773,20 +734,9 @@ void Player::Draw() {
 	}
 }
 
-// ワールド座標を取得
-Vector3 Player::GetWorldPosition() {
-	// ワールド座標を入れる変数
-	Vector3 worldPos;
-	// ワールド行列の平行移動成分を取得（ワールド座標）
-	worldPos.x = worldTransform_.matWorld_.m[3][0];
-	worldPos.y = worldTransform_.matWorld_.m[3][1];
-	worldPos.z = worldTransform_.matWorld_.m[3][2];
-	return worldPos;
-}
-
 AABB Player::GetAABB() {
 
-	Vector3 worldPos = GetWorldPosition();
+	Vector3 worldPos = GetWorldPosition(worldTransform_);
 
 	AABB aabb;
 

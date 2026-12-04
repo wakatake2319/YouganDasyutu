@@ -87,7 +87,13 @@
     <ClCompile Include="Object\CoinObject\CoinGetState\CoinGetState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Enemy\EnemySpawner.cpp">
+    <ClCompile Include="Enemy\EnemySpawner\EnemySpawner.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\NormalEnemyFactory\NormalEnemyFactory.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="StageData\StageData.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -176,10 +182,16 @@
     <ClInclude Include="MapChip\CollisionMapInfo.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Enemy\EnemySpawner.h">
+    <ClInclude Include="Enemy\EnemyFactoryBase\EnemyFactoryBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyFactoryBase.h">
+    <ClInclude Include="Enemy\EnemySpawner\EnemySpawner.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\NormalEnemyFactory\NormalEnemyFactory.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="StageData\StageData.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
