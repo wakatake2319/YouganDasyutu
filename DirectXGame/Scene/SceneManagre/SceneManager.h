@@ -13,7 +13,7 @@ public:
 	// 初期化
 	void Initialize();
 	// 終了
-	void Finalize();
+	//void Finalize();
 
 	/// <summary>
 	/// シーンの登録
@@ -58,7 +58,7 @@ private:
 	SceneTransition* transition_ = nullptr;
 
 	// シングルトン用
-	static SceneManager* instance;
+	//static SceneManager* instance;
 	SceneManager() = default;
 	~SceneManager() = default;
 	SceneManager(const SceneManager&) = delete;

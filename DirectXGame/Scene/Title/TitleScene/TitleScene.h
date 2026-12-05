@@ -51,31 +51,31 @@ private:
 
 	// タイトルシーンのテクスチャ
 	uint32_t titleSceneTH_ = 0;
-	Sprite* titleSceneSprite_ = nullptr;
+	std::unique_ptr<Sprite> titleSceneSprite_ = nullptr;
 
 	// タイトルの文字のテクスチャ
 	uint32_t titleTH_ = 0;
-	Sprite* titleSprite_ = nullptr;
+	std::unique_ptr<Sprite> titleSprite_ = nullptr;
 
 	// クレジットシーンのテクスチャ
 	uint32_t creditSceneTH_ = 0;
-	Sprite* creditSceneSprite_ = nullptr;
+	std::unique_ptr<Sprite> creditSceneSprite_ = nullptr;
 
 	// ステージの横にだす右矢印
 	uint32_t RightArrowTH_ = 0;
-	Sprite* RightArrowSprite_ = nullptr;
+	std::unique_ptr<Sprite> RightArrowSprite_ = nullptr;
 
 	// ステージの横にだす左矢印
 	uint32_t LeftArrowTH_ = 0;
-	Sprite* LeftArrowSprite_ = nullptr;
+	std::unique_ptr<Sprite> LeftArrowSprite_ = nullptr;
 
 	// セレクトステージのロゴ
 	uint32_t selectStageLogoTH_ = 0;
-	Sprite* selectStageLogoSprite_ = nullptr;
+	std::unique_ptr<Sprite> selectStageLogoSprite_ = nullptr;
 
 	// ゲームの説明
 	uint32_t gameDescriptionTH_ = 0;
-	Sprite* gameDescriptionSprite_ = nullptr;
+	std::unique_ptr<Sprite> gameDescriptionSprite_ = nullptr;
 
 	float counter_ = 0.0f;
 
@@ -109,7 +109,7 @@ private:
 
 	// ステージ画像
 	uint32_t stageTH_[kMaxStage]{};
-	Sprite* stageSprites_[kMaxStage]{};
+	std::unique_ptr<Sprite> stageSprites_[kMaxStage]{};
 
 	// BGM
 	uint32_t BGMHandle_ = 0;

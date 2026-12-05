@@ -3,11 +3,11 @@
 #include "math.h"
 #include <numbers>
 
-void GameOverScene::Finalize() { delete gameoverSceneSprite_; }
+void GameOverScene::Finalize() { gameoverSceneSprite_.reset(); }
 void GameOverScene::Initialize() {
 
 	gameoverSceneTH_ = TextureManager::Load("SceneTexture/GameOver.png");
-	gameoverSceneSprite_ = Sprite::Create(gameoverSceneTH_, Vector2(0.0f, 0.0f));
+	gameoverSceneSprite_.reset(Sprite::Create(gameoverSceneTH_, Vector2(0.0f, 0.0f)));
 	gameoverSceneSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// カメラ初期化

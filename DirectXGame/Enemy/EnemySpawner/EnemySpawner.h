@@ -10,6 +10,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <memory>
 
 using namespace KamataEngine;
 
@@ -25,7 +26,7 @@ public:
 	};
 
 	// 初期化
-	void Initialize(Model* modelEnemy, Camera* camera, MapChipField* mapchipField, std::list<Enemy*>& enemies);
+	void Initialize(Model* modelEnemy, Camera* camera, MapChipField* mapchipField, std::list<std::unique_ptr<Enemy>>& enemies);
 
 	// CSV読み込み
 	void LoadPopData(const std::string& filePath);
@@ -74,7 +75,7 @@ private:
 
 
 	// 敵リスト
-	std::list<Enemy*>* enemies_ = nullptr;
+	std::list<std::unique_ptr<Enemy>>* enemies_ = nullptr;
 
 	// 待機処理
 	bool isWaiting_ = false;

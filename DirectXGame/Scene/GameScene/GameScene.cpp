@@ -7,52 +7,15 @@ using namespace KamataEngine;
 
 // 終了
 void GameScene::Finalize() {
-	for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
-		for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
-			delete worldTransformBlock;
-		}
-	}
-	delete mapChipField_;
-	delete modelBlock_;
-	delete debugCamera_;
-	delete player_;
-	delete cameraController_;
-	delete deathParticles_;
-	delete deathParticle_model_;
-	delete goal_;
-	delete goal_model_;
-	delete lava_;
-	delete lava_model_;
-	delete player_model_;
-	delete wall_;
-	delete wall_model_;
-	delete coin_model_;
-	delete goalPostUISprite_;
-	delete remainingCoinCountSprite_;
-	for (Coin* coin : coins_) {
-		delete coin;
-	}
-	for (Enemy* enemy : enemies_) {
-		delete enemy;
-	}
-	delete enemySpawner_;
-	// digits_に含まれるポインタを適切に解放するループ処理
-	for (Sprite* digit : digits_) {
-		delete digit;
-	}
-	
-	// new で生成したオブジェクトは、不要になったときに delete する
-	if (normalEnemyFactory_) {
-		delete normalEnemyFactory_;
-		normalEnemyFactory_ = nullptr;
-	}
 
 	coins_.clear();
+
+	enemies_.clear();
 }
 
 void GameScene::Initialize() {
 	// デバッグカメラの生成
-	debugCamera_ = new DebugCamera(1280, 720);
+	debugCamera_ = std::make_unique<DebugCamera>(1280, 720);
 
 	camera_.Initialize();
 
@@ -73,9 +36,9 @@ void GameScene::Initialize() {
 
 #pragma region マップチップの初期化
 	// ブロックモデルの生成
-	modelBlock_ = Model::CreateFromOBJ("block");
+	modelBlock_.reset(Model::CreateFromOBJ("block"));
 	// マップチップの初期化
-	mapChipField_ = new MapChipField;
+	mapChipField_ = std::make_unique<MapChipField>();
 	//mapChipField_->LoadMapChipCsv("Resources/blocks.csv");
 	mapChipField_->LoadMapChipCsv(mapCsv);
 	GenerateBlocks();
@@ -83,34 +46,34 @@ void GameScene::Initialize() {
 
 #pragma region プレイヤーの初期化
 	// プレイヤーの初期化
-	player_ = new Player();
+	player_ = std::make_unique<Player>();
 	// プレイヤーのモデル
-	player_model_ = Model::CreateFromOBJ("player");
-	player_attack_model_ = Model::CreateFromOBJ("attack_effect");
+	player_model_.reset(Model::CreateFromOBJ("player"));
+	player_attack_model_.reset(Model::CreateFromOBJ("attack_effect"));
 	Vector3 playerPosition = mapChipField_->GetMapChipPositionByIndex(2, 6);
 
-	player_->SetMapChipField(mapChipField_);
-	player_->Initialize(player_model_, player_attack_model_, &camera_, playerPosition);
+	player_->SetMapChipField(mapChipField_.get());
+	player_->Initialize(player_model_.get(), player_attack_model_.get(), &camera_, playerPosition);
 #pragma endregion
 
 #pragma region 溶岩の初期化
 
-	lava_ = new Lava();
+	lava_ = std::make_unique<Lava>();
 
-	lava_model_ = Model::CreateFromOBJ("lava");
+	lava_model_.reset(Model::CreateFromOBJ("lava"));
 	Vector3 lavaPosition = mapChipField_->GetMapChipPositionByIndex(15, 1);
-	lava_->Initialize(lava_model_, &camera_, lavaPosition);
+	lava_->Initialize(lava_model_.get(), &camera_, lavaPosition);
 #pragma endregion
 
 #pragma region デスパーティクル
 	// モデル読み込み
-	deathParticle_model_ = Model::CreateFromOBJ("deathParticle");
+	deathParticle_model_.reset(Model::CreateFromOBJ("deathParticle"));
 #pragma endregion
 
 #pragma region カメラコントロール
-	cameraController_ = new CameraController;
+	cameraController_ = std::make_unique<CameraController>();
 	cameraController_->Initialize(&camera_);
-	cameraController_->SetTarget(player_);
+	cameraController_->SetTarget(player_.get());
 	cameraController_->Reset();
 
 	// カメラコントローラーの移動範囲の指定
@@ -122,14 +85,14 @@ void GameScene::Initialize() {
 #pragma endregion
 
 #pragma region ゴール
-	goal_ = new Goal();
+	goal_ = std::make_unique<Goal>();
 
-	goal_model_ = Model::CreateFromOBJ("Goal");
+	goal_model_.reset(Model::CreateFromOBJ("Goal"));
 
 	GenerateGoal();
 	#pragma region ゴールの出現を知らせる
 	goalPostUI_ = TextureManager::Load("UI/GoalPost.png");
-	goalPostUISprite_ = Sprite::Create(goalPostUI_, Vector2(800.0f, 20.0f));
+	goalPostUISprite_.reset(Sprite::Create(goalPostUI_, Vector2(800.0f, 20.0f)));
 
 
 	#pragma endregion
@@ -143,39 +106,39 @@ void GameScene::Initialize() {
 
 #pragma region 壁
 	// 壁の初期化
-	wall_ = new wall();
-	wall_model_ = Model::CreateFromOBJ("wall");
+	wall_ = std::make_unique<wall>();
+	wall_model_.reset(Model::CreateFromOBJ("wall"));
 	Vector3 wallPosition = mapChipField_->GetMapChipPositionByIndex(0, 99);
 
-	wall_->Initialize(wall_model_, &camera_, wallPosition);
+	wall_->Initialize(wall_model_.get(), &camera_, wallPosition);
 #pragma endregion
 
 #pragma region コイン
-	coin_model_ = Model::CreateFromOBJ("Coin");
+	coin_model_.reset(Model::CreateFromOBJ("Coin"));
 	GenerateCoins();
 
 	remainingCoinCount_ = TextureManager::Load("UI/RequiredCoins.png");
-	remainingCoinCountSprite_ = Sprite::Create(remainingCoinCount_, Vector2(940.0f, 20.0f));
+	remainingCoinCountSprite_.reset(Sprite::Create(remainingCoinCount_, Vector2(940.0f, 20.0f)));
 
 	number_ = TextureManager::Load("UI/Number.png");
 	for (int i = 0; i < 10; i++) {
-		digits_.push_back(Sprite::Create(number_, {0, 0}));
+		digits_.push_back(std::unique_ptr<Sprite>(Sprite::Create(number_, {0, 0})));
 	}
 #pragma endregion
 
 #pragma region 敵
 	// 敵モデル
-	enemy_model_ = Model::CreateFromOBJ("enemy");
+	enemy_model_.reset(Model::CreateFromOBJ("enemy"));
 
 	// EnemySpawnerの初期化
-	enemySpawner_ = new EnemySpawner();
-	enemySpawner_->Initialize(enemy_model_, &camera_, mapChipField_, enemies_);
+	enemySpawner_ = std::make_unique<EnemySpawner>();
+	enemySpawner_->Initialize(enemy_model_.get(), &camera_, mapChipField_.get(), enemies_);
 
 	// 敵工場の初期化
-	normalEnemyFactory_ = new NormalEnemyFactory();
+	normalEnemyFactory_ = std::make_unique<NormalEnemyFactory>();
 
 	// 敵工場をEnemySpawnerに設定
-	enemySpawner_->SetEnemyFactory(normalEnemyFactory_);
+	enemySpawner_->SetEnemyFactory(normalEnemyFactory_.get());
 
 	//std::string PopEnemyCsv;
 	//
@@ -210,18 +173,17 @@ void GameScene::Initialize() {
 	// 自キャラの座標を取得
 	const Vector3& deathParticlesPosition = GetWorldPosition(player_->GetWorldTransform());
 	// デスパーティクルの初期化
-	deathParticles_ = new DeathParticles;
-	deathParticles_->Initialize(deathParticle_model_, &camera_, deathParticlesPosition);
+	deathParticles_ = std::make_unique<DeathParticles>();
+	deathParticles_->Initialize(deathParticle_model_.get(), &camera_, deathParticlesPosition);
 }
 
 // 表示ブロックの生成
 void GameScene::GenerateBlocks() {
-	for (auto& line : worldTransformBlocks_) {
-		for (WorldTransform*& wt : line) {
-			delete wt;
-			wt = nullptr;
-		}
-	}
+	//for (auto& line : worldTransformBlocks_) {
+	//	for (std::unique_ptr<WorldTransform>& wt : line) {
+	//		wt.reset();
+	//	}
+	//}
 
 	worldTransformBlocks_.clear();
 
@@ -241,10 +203,13 @@ void GameScene::GenerateBlocks() {
 		for (uint32_t j = 0; j < numBlockHorizontal; ++j) {
 
 			if (mapChipField_->GetMapChipTypeByIndex(j, i) == MapChipType::kBlock) {
-				WorldTransform* worldTransform = new WorldTransform();
+				//WorldTransform* worldTransform = new WorldTransform();
+				auto worldTransform = std::make_unique<WorldTransform>();
 				worldTransform->Initialize();
-				worldTransformBlocks_[i][j] = worldTransform;
-				worldTransformBlocks_[i][j]->translation_ = mapChipField_->GetMapChipPositionByIndex(j, i);
+				//worldTransformBlocks_[i][j] = std::unique_ptr<WorldTransform>(worldTransform);
+				worldTransform->translation_ = mapChipField_->GetMapChipPositionByIndex(j, i);
+				
+				worldTransformBlocks_[i][j] = std::move(worldTransform);
 			}
 		}
 	}
@@ -252,10 +217,6 @@ void GameScene::GenerateBlocks() {
 
 // 表示コインの生成
 void GameScene::GenerateCoins() {
-	// 既存のコインを削除
-	for (Coin* coin : coins_) {
-		delete coin;
-	}
 
 	coins_.clear();
 
@@ -268,11 +229,13 @@ void GameScene::GenerateCoins() {
 
 			Vector3 position = mapChipField_->GetMapChipPositionByIndex(j, i);
 
-			Coin* coin = new Coin();
+			//Coin* coin = new Coin();
 
-			coin->Initialize(coin_model_, &camera_, position);
+			auto coin = std::make_unique<Coin>();
 
-			coins_.push_back(coin);
+			coin->Initialize(coin_model_.get(), &camera_, position);
+
+			coins_.push_back(std::move(coin));
 		}
 	}
 }
@@ -286,7 +249,7 @@ void GameScene::GenerateGoal() {
 				continue;
 			}
 			Vector3 position = mapChipField_->GetMapChipPositionByIndex(j, i);
-			goal_->Initialize(goal_model_, &camera_, position);
+			goal_->Initialize(goal_model_.get(), &camera_, position);
 			
 			isGoalInitialized_ = true;
 
@@ -297,9 +260,8 @@ void GameScene::GenerateGoal() {
 
 void GameScene::Update() {
 
-	enemies_.remove_if([](Enemy* enemy) {
+	enemies_.remove_if([](const std::unique_ptr<Enemy>& enemy) {
 		if (enemy->isDeath()) {
-			delete enemy;
 			return true; // 削除対象
 		}
 		return false; // 削除対象ではない
@@ -311,7 +273,7 @@ void GameScene::Update() {
 
 	// 敵の更新
 	if (!isStopEnemy_) {
-		for (Enemy* enemy : enemies_) {
+		for (const auto& enemy : enemies_) {
 			enemy->Update();
 		}
 	}
@@ -328,7 +290,7 @@ void GameScene::Update() {
 	wall_->Update();
 
 	// コインの更新
-	for (Coin* coin : coins_) {
+	for (const auto& coin : coins_) {
 		if (coin) {
 			coin->Update();
 		}
@@ -343,7 +305,7 @@ void GameScene::Update() {
 
 	ImGui::End();
 
-	if (Input::GetInstance()->TriggerKey(DIK_SPACE)) {
+	if (Input::GetInstance()->TriggerKey(DIK_LSHIFT)) {
 		isDebugCameraActive_ = !isDebugCameraActive_;
 	}
 
@@ -498,7 +460,7 @@ void GameScene::Update() {
 	ImGui::End();
 
 	// 敵の座標を表示するウィンドウ
-	for (Enemy* enemy : enemies_) {
+	for (const auto& enemy : enemies_) {
 		ImGui::Begin("Enemy Positions");
 		ImGui::Text("Enemy Position: (%.2f, %.2f, %.2f)", GetWorldPosition(enemy->GetWorldTransform()).x, GetWorldPosition(enemy->GetWorldTransform()).y, GetWorldPosition(enemy->GetWorldTransform()).z);
 		ImGui::End();
@@ -513,8 +475,8 @@ void GameScene::Update() {
 #endif
 
 	// ブロックの更新
-	for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
-		for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
+	for (std::vector<std::unique_ptr<WorldTransform>>& worldTransformBlockLine : worldTransformBlocks_) {
+		for (const std::unique_ptr<WorldTransform>& worldTransformBlock : worldTransformBlockLine) {
 			if (!worldTransformBlock)
 				continue;
 			// アフィン変換~DirectXに転送
@@ -536,7 +498,7 @@ void GameScene::Update() {
 	// 取得済みコインの数を数える
 	currentGetCoinCount = 0;
 
-	for (Coin* coin : coins_) {
+	for (const auto& coin : coins_) {
 		if (!coin) {
 			continue;
 		}
@@ -634,8 +596,8 @@ void GameScene::Draw() {
 	Model::PreDraw();
 
 	// ブロック描画
-	for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
-		for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
+	for (std::vector<std::unique_ptr<WorldTransform>>& worldTransformBlockLine : worldTransformBlocks_) {
+		for (const std::unique_ptr<WorldTransform>& worldTransformBlock : worldTransformBlockLine) {
 			if (!worldTransformBlock)
 				continue;
 			modelBlock_->Draw(*worldTransformBlock, camera_);
@@ -647,7 +609,7 @@ void GameScene::Draw() {
 		player_->Draw();
 	}
 
-	for (Enemy* enemy : enemies_) {
+	for (const auto& enemy : enemies_) {
 			enemy->Draw();
 	}
 
@@ -664,7 +626,7 @@ void GameScene::Draw() {
 	}
 
 	// コインの描画
-	for (Coin* coin : coins_) {
+	for (const auto& coin : coins_) {
 		if (!coin) {
 			continue;
 		}
@@ -708,7 +670,7 @@ void GameScene::CheckAllCollisions() {
 		aabb1 = player_->GetAABB();
 
 		// 自キャラと敵弾全ての当たり判定
-		for (Enemy* enemy : enemies_) {
+		for (const auto& enemy : enemies_) {
 
 			if (enemy->IsCollisionDisabled())
 				// 衝突判定を行わない
@@ -720,14 +682,14 @@ void GameScene::CheckAllCollisions() {
 			// AABB同士の交差判定
 			if (IsCollision(aabb1, aabb2)) {
 				// 自キャラの衝突時コールバックを呼び出す
-				player_->OnCollisionEnemy(enemy);
+				player_->OnCollisionEnemy(enemy.get());
 				// 敵弾の衝突時コールバックを呼び出す
-				enemy->OnCollision(player_);
+				enemy->OnCollision(player_.get());
 			}
 		}
 
 		// ==============================
-		// 自キャラと鍵の当たり判定
+		// 自キャラとゴールの当たり判定
 		// ==============================
 		{
 			aabb1 = player_->GetAABB();
@@ -735,8 +697,8 @@ void GameScene::CheckAllCollisions() {
 
 			if (IsCollision(aabb1, aabb2)) {
 
-				player_->OnCollisionGoal(goal_);
-				goal_->OnCollision(player_);
+				player_->OnCollisionGoal(goal_.get());
+				goal_->OnCollision(player_.get());
 			}
 		}
 
@@ -746,10 +708,18 @@ void GameScene::CheckAllCollisions() {
 		{
 			aabb1 = player_->GetAABB();
 			aabb2 = lava_->GetAABB();
-			if (IsCollision(aabb1, aabb2) || Input::GetInstance()->TriggerKey(DIK_P)) {
-				player_->OnCollisionLava(lava_);
+			if (IsCollision(aabb1, aabb2)) {
+				player_->OnCollisionLava(lava_.get());
 				lava_->OnCollision();
 			}
+#ifdef _DEBUG
+			if (Input::GetInstance()->TriggerKey(DIK_P)) {
+				player_->OnCollisionLava(lava_.get());
+				lava_->OnCollision();
+			}
+#endif // DEBUG
+			
+
 		}
 
 		// ==============================
@@ -757,7 +727,7 @@ void GameScene::CheckAllCollisions() {
 		// ==============================
 		{
 			aabb1 = player_->GetAABB();
-			for (Coin* coin : coins_) {
+			for (const auto& coin : coins_) {
 
 				if (!coin) {
 					continue;
@@ -771,8 +741,8 @@ void GameScene::CheckAllCollisions() {
 				aabb2 = coin->GetAABB();
 
 				if (IsCollision(aabb1, aabb2)) {
-					player_->OnCollisionCoin(coin);
-					coin->OnCollision(player_);
+					player_->OnCollisionCoin(coin.get());
+					coin->OnCollision(player_.get());
 				}
 			}
 		}
@@ -784,7 +754,7 @@ void GameScene::CheckAllCollisions() {
 				// 攻撃判定のAABB
 				AABB attackAABB = player_->GetAttackAABB();
 
-				for (Enemy* enemy : enemies_) {
+				for (const auto& enemy : enemies_) {
 
 					if (enemy->IsCollisionDisabled())
 						continue;

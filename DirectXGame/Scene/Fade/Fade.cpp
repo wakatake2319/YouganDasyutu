@@ -10,11 +10,11 @@ Fade::Fade(const std::function<void()> onFadeOut, int fadeOutFrames, int fadeInF
 	Initialize();
 }
 
-Fade::~Fade() { delete sprite_; }
+Fade::~Fade() { sprite_.reset(); }
 
 void Fade::Initialize() {
 	textureHandle_ = TextureManager::Load("white1x1.png");
-	sprite_ = Sprite::Create(textureHandle_, {0, 0});
+	sprite_ = std::unique_ptr<Sprite>(Sprite::Create(textureHandle_, {0, 0}));
 	sprite_->SetSize({WinApp::kWindowWidth, WinApp::kWindowHeight});
 	sprite_->SetColor({0, 0, 0, 0});
 	phase_ = Phase::FadeOut;

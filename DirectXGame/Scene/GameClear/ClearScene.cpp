@@ -5,12 +5,12 @@
 
 
 void ClearScene::Finalize() {
-	delete clearSceneSprite_;
+	clearSceneSprite_.reset();
 }
 void ClearScene::Initialize() {
 
 	clearSceneTH_ = TextureManager::Load("SceneTexture/GameClear.png");
-	clearSceneSprite_ = Sprite::Create(clearSceneTH_, Vector2(0.0f, 0.0f));
+	clearSceneSprite_.reset(Sprite::Create(clearSceneTH_, Vector2(0.0f, 0.0f)));
 	clearSceneSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// カメラ初期化

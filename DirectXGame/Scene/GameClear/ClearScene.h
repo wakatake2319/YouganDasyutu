@@ -30,7 +30,7 @@ private:
 
 	// クリアシーンのテクスチャ
 	uint32_t clearSceneTH_ = 0;
-	Sprite* clearSceneSprite_ = nullptr;
+	std::unique_ptr<Sprite> clearSceneSprite_ = nullptr;
 
 	float counter_ = 0.0f;
 

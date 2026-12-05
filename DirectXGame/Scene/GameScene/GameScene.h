@@ -14,6 +14,7 @@
 #include "EnemySpawner.h"
 #include "NormalEnemyFactory.h"
 #include "StageData.h"
+#include <memory>
 
 class GameScene : public SceneBase {
 public:
@@ -53,56 +54,56 @@ public:
 
 private:
 	// ブロック
-	KamataEngine::Model* modelBlock_ = nullptr;
-	std::vector<std::vector<KamataEngine::WorldTransform*>> worldTransformBlocks_;
+	std::unique_ptr<KamataEngine::Model> modelBlock_ = nullptr;
+	//std::vector<std::vector<KamataEngine::WorldTransform*>> worldTransformBlocks_;
 
 	// カメラ
 	Camera camera_;
 
 	// デバッグカメラ
-	DebugCamera* debugCamera_ = nullptr;
+	std::unique_ptr<DebugCamera> debugCamera_ = nullptr;
 	bool isDebugCameraActive_ = false;
 
 	// マップチップフィールド
-	MapChipField* mapChipField_;
+	std::unique_ptr<MapChipField> mapChipField_;
 
 	// プレイヤー
-	Player* player_;
-	Model* player_model_ = nullptr;
-	Model* player_attack_model_ = nullptr;
+	std::unique_ptr<Player> player_;
+	std::unique_ptr<Model> player_model_ = nullptr;
+	std::unique_ptr<Model> player_attack_model_ = nullptr;
 
 	// 溶岩
-	Lava* lava_;
-	Model* lava_model_ = nullptr;
+	std::unique_ptr<Lava> lava_ = nullptr;
+	std::unique_ptr<Model> lava_model_ = nullptr;
 
 	// デスパーティクル
-	DeathParticles* deathParticles_ = nullptr;
+	std::unique_ptr<DeathParticles> deathParticles_ = nullptr;
 	// デスパーティクルのモデル
-	Model* deathParticle_model_ = nullptr;
+	std::unique_ptr<Model> deathParticle_model_ = nullptr;
 
 	// ゴール
-	Goal* goal_ = nullptr;
-	Model* goal_model_ = nullptr;
+	std::unique_ptr<Goal> goal_ = nullptr;
+	std::unique_ptr<Model> goal_model_ = nullptr;
 	// ゴールの初期化が存在しているか
 	bool isGoalInitialized_ = false;
 
 	// 壁
-	wall* wall_ = nullptr;
-	Model* wall_model_ = nullptr;
+	std::unique_ptr<wall> wall_ = nullptr;
+	std::unique_ptr<Model> wall_model_ = nullptr;
 
 	// コイン
-	Model* coin_model_ = nullptr;
+	std::unique_ptr<Model> coin_model_ = nullptr;
 	// 動的に生成したコインを格納するコンテナ
-	std::vector<Coin*> coins_;
+	std::vector<std::unique_ptr<Coin>> coins_;
 
 	// 敵
-	Enemy* enemy_ = nullptr;
-	Model* enemy_model_ = nullptr;
-	std::list<Enemy*> enemies_;
+	std::unique_ptr<Enemy> enemy_ = nullptr;
+	std::unique_ptr<Model> enemy_model_ = nullptr;
+	std::list<std::unique_ptr<Enemy>> enemies_;
 	bool isStopEnemy_ = false;
 
 	// カメラコントローラー
-	CameraController* cameraController_ = nullptr;
+	std::unique_ptr<CameraController> cameraController_ = nullptr;
 
 	bool mapChanged_ = false;
 
@@ -140,10 +141,10 @@ private:
 
 	// コインの残り個数を表示するためのUI
 	uint32_t remainingCoinCount_ = 0;
-	Sprite* remainingCoinCountSprite_ = nullptr;
+	std::unique_ptr<Sprite> remainingCoinCountSprite_ = nullptr;
 
 	uint32_t number_ = 0;
-	std::vector<KamataEngine::Sprite*> digits_;
+	std::vector<std::unique_ptr<KamataEngine::Sprite>> digits_;
 	int coinNumber_;
 
 	// テクスチャの幅と高さ
@@ -157,13 +158,13 @@ private:
 
 	// ゴールの出現を知らせるUI
 	uint32_t goalPostUI_ = 0;
-	Sprite* goalPostUISprite_ = nullptr;
+	std::unique_ptr<Sprite> goalPostUISprite_ = nullptr;
 
 	// 敵スポナー
-	EnemySpawner* enemySpawner_ = nullptr;
+	std::unique_ptr<EnemySpawner> enemySpawner_ = nullptr;
 
 	// 敵工場
-	NormalEnemyFactory* normalEnemyFactory_ = nullptr;
+	std::unique_ptr<NormalEnemyFactory> normalEnemyFactory_ = nullptr;
 
-
+	std::vector<std::vector<std::unique_ptr<WorldTransform>>> worldTransformBlocks_;
 };

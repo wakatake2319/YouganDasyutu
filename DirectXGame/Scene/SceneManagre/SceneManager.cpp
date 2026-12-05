@@ -7,13 +7,11 @@
 using namespace std;
 using namespace KamataEngine;
 
-SceneManager* SceneManager::instance = nullptr;
+//SceneManager* SceneManager::instance = nullptr;
 
 SceneManager* SceneManager::GetInstance() {
-	if (instance == nullptr) {
-		instance = new SceneManager;
-	}
-	return instance;
+	static SceneManager instance;
+	return &instance;
 }
 
 void SceneManager::Initialize() {
@@ -35,11 +33,6 @@ void SceneManager::Initialize() {
 		currentScene_ = it->second.get();
 		currentScene_->Initialize();
 	}
-}
-
-void SceneManager::Finalize() {
-	delete instance;
-	instance = nullptr;
 }
 
 void SceneManager::RegisterScene(const std::string& name, std::unique_ptr<SceneBase> scene) { scenes_[name] = std::move(scene); }

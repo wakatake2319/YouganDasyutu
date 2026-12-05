@@ -32,7 +32,7 @@ private:
 
 	// ゲームオーバーシーンのテクスチャ
 	uint32_t gameoverSceneTH_ = 0;
-	Sprite* gameoverSceneSprite_ = nullptr;
+	std::unique_ptr<Sprite> gameoverSceneSprite_ = nullptr;
 
 	float counter_ = 0.0f;
 

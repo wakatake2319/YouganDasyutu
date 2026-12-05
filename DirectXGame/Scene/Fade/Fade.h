@@ -26,7 +26,7 @@ private:
 	bool fadeOutCalled_ = false;
 
 	uint32_t textureHandle_ = 0;
-	KamataEngine::Sprite* sprite_ = nullptr;
+	std::unique_ptr<KamataEngine::Sprite> sprite_ = nullptr;
 
 	Phase phase_ = Phase::FadeOut;
 

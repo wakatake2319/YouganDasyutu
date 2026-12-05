@@ -198,7 +198,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//delete gameoverScene;
 
 	// sceneManagerの終了処理
-	SceneManager::GetInstance()->Finalize();
+	//SceneManager::GetInstance()->Finalize();
 
 	// エンジンの終了処理
 	Finalize();

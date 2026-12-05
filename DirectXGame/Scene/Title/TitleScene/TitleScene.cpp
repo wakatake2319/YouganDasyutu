@@ -8,31 +8,30 @@
 // 終了
 void TitleScene::Finalize() {
 
-	delete titleSceneSprite_;
-	titleSceneSprite_ = nullptr;
-
-	delete titleSprite_;
-	titleSprite_ = nullptr;
-
-	delete creditSceneSprite_;
-	creditSceneSprite_ = nullptr;
-
-	delete gameDescriptionSprite_;
-	gameDescriptionSprite_ = nullptr;
-
-	delete RightArrowSprite_;
-	RightArrowSprite_ = nullptr;
-
-	delete LeftArrowSprite_;
-	LeftArrowSprite_ = nullptr;
-
-	delete selectStageLogoSprite_;
-	selectStageLogoSprite_ = nullptr;
+	//delete titleSceneSprite_;
+	//titleSceneSprite_ = nullptr;
+	//
+	//delete titleSprite_;
+	//titleSprite_ = nullptr;
+	//
+	//delete creditSceneSprite_;
+	//creditSceneSprite_ = nullptr;
+	//
+	//delete gameDescriptionSprite_;
+	//gameDescriptionSprite_ = nullptr;
+	//
+	//delete RightArrowSprite_;
+	//RightArrowSprite_ = nullptr;
+	//
+	//delete LeftArrowSprite_;
+	//LeftArrowSprite_ = nullptr;
+	//
+	//delete selectStageLogoSprite_;
+	//selectStageLogoSprite_ = nullptr;
 
 	// ステージ画像スプライト削除
 	for (int i = 0; i < kMaxStage; i++) {
-		delete stageSprites_[i];
-		stageSprites_[i] = nullptr;
+		stageSprites_[i].reset();
 	}
 
 	currentState_.reset();
@@ -42,22 +41,22 @@ void TitleScene::Finalize() {
 void TitleScene::Initialize() {
 
 	titleSceneTH_ = TextureManager::Load("SceneTexture/titleScene.png");
-	titleSceneSprite_ = Sprite::Create(titleSceneTH_, Vector2(0.0f, 0.0f));
+	titleSceneSprite_.reset(Sprite::Create(titleSceneTH_, Vector2(0.0f, 0.0f)));
 	titleSceneSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// タイトルの文字の初期化
 	titleTH_ = TextureManager::Load("SceneTexture/title_text.png");
-	titleSprite_ = Sprite::Create(titleTH_, Vector2(0.0f, 0.0f));
+	titleSprite_.reset(Sprite::Create(titleTH_, Vector2(0.0f, 0.0f)));
 	titleSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// クレジットシーンの初期化
 	creditSceneTH_ = TextureManager::Load("SceneTexture/credit.png");
-	creditSceneSprite_ = Sprite::Create(creditSceneTH_, Vector2(0.0f, 0.0f));
+	creditSceneSprite_.reset(Sprite::Create(creditSceneTH_, Vector2(0.0f, 0.0f)));
 	creditSceneSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// ゲーム説明の初期化
 	gameDescriptionTH_ = TextureManager::Load("SceneTexture/game_description.png");
-	gameDescriptionSprite_ = Sprite::Create(gameDescriptionTH_, Vector2(0.0f, 0.0f));
+	gameDescriptionSprite_.reset(Sprite::Create(gameDescriptionTH_, Vector2(0.0f, 0.0f)));
 	gameDescriptionSprite_->SetSize(Vector2(1280.0f, 720.0f));
 
 	// BGM
@@ -91,28 +90,28 @@ void TitleScene::Initialize() {
 
 	for (int i = 0; i < kMaxStage; i++) {
 
-		stageSprites_[i] = Sprite::Create(stageTH_[i], {64.0f, 64.0f});
+		stageSprites_[i].reset(Sprite::Create(stageTH_[i], {64.0f, 64.0f}));
 		stageSprites_[i]->SetSize({512.0f * 1.2f, 192.0f * 1.2f});
 		stageSprites_[i]->SetAnchorPoint({0.5f, 0.5f});
 	}
 
 	// 右矢印
 	RightArrowTH_ = TextureManager::Load("StageSelect/A.png");
-	RightArrowSprite_ = Sprite::Create(RightArrowTH_, {192.0f, 390.0f});
+	RightArrowSprite_.reset(Sprite::Create(RightArrowTH_, {192.0f, 390.0f}));
 	RightArrowSprite_->SetSize({128.0f, 128.0f});
 	RightArrowSprite_->SetAnchorPoint({0.5f, 0.5f});
 	RightArrowSprite_->SetColor({1.0f, 1.0f, 1.0f, 0.75f});
 
 	// 左矢印
 	LeftArrowTH_ = TextureManager::Load("StageSelect/D.png");
-	LeftArrowSprite_ = Sprite::Create(LeftArrowTH_, {1280.0f - 192.0f, 390.0f});
+	LeftArrowSprite_.reset(Sprite::Create(LeftArrowTH_, {1280.0f - 192.0f, 390.0f}));
 	LeftArrowSprite_->SetSize({128.0f, 128.0f});
 	LeftArrowSprite_->SetAnchorPoint({0.5f, 0.5f});
 	LeftArrowSprite_->SetColor({1.0f, 1.0f, 1.0f, 0.75f});
 
 	// セレクトステージのロゴ
 	selectStageLogoTH_ = TextureManager::Load("StageSelect/StageSelect_logo.png");
-	selectStageLogoSprite_ = Sprite::Create(selectStageLogoTH_, Vector2(0.0f, 0.0f));
+	selectStageLogoSprite_.reset(Sprite::Create(selectStageLogoTH_, Vector2(0.0f, 0.0f)));
 	selectStageLogoSprite_->SetSize({1280.0f, 720.0f});
 
 	// タイトル状態にする
