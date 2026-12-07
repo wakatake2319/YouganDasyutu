@@ -1,7 +1,6 @@
 #include "GameScene.h"
-#include <cassert>
 #include "SceneManager.h"
-
+#include <cassert>
 
 using namespace KamataEngine;
 
@@ -21,9 +20,9 @@ void GameScene::Initialize() {
 
 #pragma region ステージの取得
 	stage = SceneManager::GetInstance()->GetStage();
-	//std::string mapCsv;
+	// std::string mapCsv;
 
-	//stage = SceneManager::GetInstance()->GetStage();
+	// stage = SceneManager::GetInstance()->GetStage();
 
 	// ステージデータを取得
 	const MapData& mapData = kStageData[stage];
@@ -39,7 +38,7 @@ void GameScene::Initialize() {
 	modelBlock_.reset(Model::CreateFromOBJ("block"));
 	// マップチップの初期化
 	mapChipField_ = std::make_unique<MapChipField>();
-	//mapChipField_->LoadMapChipCsv("Resources/blocks.csv");
+	// mapChipField_->LoadMapChipCsv("Resources/blocks.csv");
 	mapChipField_->LoadMapChipCsv(mapCsv);
 	GenerateBlocks();
 #pragma endregion
@@ -79,7 +78,7 @@ void GameScene::Initialize() {
 	// カメラコントローラーの移動範囲の指定
 	CameraController::Rect cameraArea = {
 	    11.0f, MapChipField::GetNumBlockHorizontal() * MapChipField::kBlockWidth - 12.0f,
-	    6.0f,                                                                      // 下の範囲
+	    6.0f,                                                                     // 下の範囲
 	    MapChipField::GetNumBlockVirtical() * MapChipField::kBlockHeight - 4.0f}; // 上の範囲
 	cameraController_->SetMovableArea(cameraArea);
 #pragma endregion
@@ -90,12 +89,11 @@ void GameScene::Initialize() {
 	goal_model_.reset(Model::CreateFromOBJ("Goal"));
 
 	GenerateGoal();
-	#pragma region ゴールの出現を知らせる
+#pragma region ゴールの出現を知らせる
 	goalPostUI_ = TextureManager::Load("UI/GoalPost.png");
 	goalPostUISprite_.reset(Sprite::Create(goalPostUI_, Vector2(800.0f, 20.0f)));
 
-
-	#pragma endregion
+#pragma endregion
 #pragma endregion
 
 #pragma region BGM
@@ -140,25 +138,25 @@ void GameScene::Initialize() {
 	// 敵工場をEnemySpawnerに設定
 	enemySpawner_->SetEnemyFactory(normalEnemyFactory_.get());
 
-	//std::string PopEnemyCsv;
+	// std::string PopEnemyCsv;
 	//
-	//switch (stage) {
-	//case 0:
+	// switch (stage) {
+	// case 0:
 	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap1.csv";
 	//	break;
-	//case 1:
+	// case 1:
 	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap2.csv";
 	//	break;
-	//case 2:
+	// case 2:
 	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap3.csv";
 	//	break;
-	//case 3:
+	// case 3:
 	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap4.csv";
 	//	break;
-	//case 4:
+	// case 4:
 	//	PopEnemyCsv = "Resources/PopEnemy_csv/PopEnemyMap5.csv";
 	//	break;
-	//}
+	// }
 	std::string enemyPopCsv = mapData.enemyPopCsv;
 
 	enemySpawner_->SetEnemyFile(enemyPopCsv);
@@ -179,11 +177,11 @@ void GameScene::Initialize() {
 
 // 表示ブロックの生成
 void GameScene::GenerateBlocks() {
-	//for (auto& line : worldTransformBlocks_) {
+	// for (auto& line : worldTransformBlocks_) {
 	//	for (std::unique_ptr<WorldTransform>& wt : line) {
 	//		wt.reset();
 	//	}
-	//}
+	// }
 
 	worldTransformBlocks_.clear();
 
@@ -203,12 +201,12 @@ void GameScene::GenerateBlocks() {
 		for (uint32_t j = 0; j < numBlockHorizontal; ++j) {
 
 			if (mapChipField_->GetMapChipTypeByIndex(j, i) == MapChipType::kBlock) {
-				//WorldTransform* worldTransform = new WorldTransform();
+				// WorldTransform* worldTransform = new WorldTransform();
 				auto worldTransform = std::make_unique<WorldTransform>();
 				worldTransform->Initialize();
-				//worldTransformBlocks_[i][j] = std::unique_ptr<WorldTransform>(worldTransform);
+				// worldTransformBlocks_[i][j] = std::unique_ptr<WorldTransform>(worldTransform);
 				worldTransform->translation_ = mapChipField_->GetMapChipPositionByIndex(j, i);
-				
+
 				worldTransformBlocks_[i][j] = std::move(worldTransform);
 			}
 		}
@@ -229,7 +227,7 @@ void GameScene::GenerateCoins() {
 
 			Vector3 position = mapChipField_->GetMapChipPositionByIndex(j, i);
 
-			//Coin* coin = new Coin();
+			// Coin* coin = new Coin();
 
 			auto coin = std::make_unique<Coin>();
 
@@ -250,7 +248,7 @@ void GameScene::GenerateGoal() {
 			}
 			Vector3 position = mapChipField_->GetMapChipPositionByIndex(j, i);
 			goal_->Initialize(goal_model_.get(), &camera_, position);
-			
+
 			isGoalInitialized_ = true;
 
 			return; // ゴールは1つしかないので、見つけたら終了
@@ -270,7 +268,6 @@ void GameScene::Update() {
 	// プレイヤーの更新
 	player_->Update();
 
-
 	// 敵の更新
 	if (!isStopEnemy_) {
 		for (const auto& enemy : enemies_) {
@@ -284,7 +281,6 @@ void GameScene::Update() {
 			goal_->Update();
 		}
 	}
-
 
 	// 壁の更新
 	wall_->Update();
@@ -328,8 +324,8 @@ void GameScene::Update() {
 	} else {
 		camera_.UpdateMatrix();
 		cameraController_->Update();
-	} 
-	
+	}
+
 #pragma endregion
 #ifdef _DEBUG
 
@@ -456,13 +452,15 @@ void GameScene::Update() {
 	ImGui::End();
 
 	ImGui::Begin("PlayerPosition");
-	ImGui::Text("Player Position: (%.2f, %.2f, %.2f)", GetWorldPosition(player_->GetWorldTransform()).x, GetWorldPosition(player_->GetWorldTransform()).y, GetWorldPosition(player_->GetWorldTransform()).z);
+	ImGui::Text(
+	    "Player Position: (%.2f, %.2f, %.2f)", GetWorldPosition(player_->GetWorldTransform()).x, GetWorldPosition(player_->GetWorldTransform()).y, GetWorldPosition(player_->GetWorldTransform()).z);
 	ImGui::End();
 
 	// 敵の座標を表示するウィンドウ
 	for (const auto& enemy : enemies_) {
 		ImGui::Begin("Enemy Positions");
-		ImGui::Text("Enemy Position: (%.2f, %.2f, %.2f)", GetWorldPosition(enemy->GetWorldTransform()).x, GetWorldPosition(enemy->GetWorldTransform()).y, GetWorldPosition(enemy->GetWorldTransform()).z);
+		ImGui::Text(
+		    "Enemy Position: (%.2f, %.2f, %.2f)", GetWorldPosition(enemy->GetWorldTransform()).x, GetWorldPosition(enemy->GetWorldTransform()).y, GetWorldPosition(enemy->GetWorldTransform()).z);
 		ImGui::End();
 	}
 
@@ -487,7 +485,7 @@ void GameScene::Update() {
 	// プレイヤーがある程度下まで来た場合、溶岩を動かす
 	if (GetWorldPosition(player_->GetWorldTransform()).y < 90.0f) {
 		isLavaMoving_ = true;
-	}  
+	}
 
 	if (GetWorldPosition(lava_->GetWorldTransform()).y >= 95.5f) {
 		isFakeLavaMoving_ = true;
@@ -524,7 +522,7 @@ void GameScene::Update() {
 
 	if (isCoinGet_) {
 		isLavaStoppedCounter_ += 1.0f / 60.0f;
-	} 
+	}
 
 	// 溶岩停止時間の判定
 	if (isLavaStoppedCounter_ > kLavaStopData[stage].stopTime) {
@@ -540,12 +538,11 @@ void GameScene::Update() {
 	}
 
 	if (isLavaMoving_ || isFakeLavaMoving_) {
-		if (!isLavaStopped_){
+		if (!isLavaStopped_) {
 			// 溶岩の更新
 			lava_->Update();
 		}
 	}
-
 
 	// 全ての当たり判定
 	CheckAllCollisions();
@@ -569,7 +566,6 @@ void GameScene::Update() {
 				Audio::GetInstance()->StopWave(AudioPlayHandle_);
 			}
 		}
-
 	}
 
 	// クリア演出の更新
@@ -610,7 +606,7 @@ void GameScene::Draw() {
 	}
 
 	for (const auto& enemy : enemies_) {
-			enemy->Draw();
+		enemy->Draw();
 	}
 
 	// ゴールの描画
@@ -646,7 +642,6 @@ void GameScene::Draw() {
 	// スプライト描画前処理
 	Sprite::PreDraw();
 
-
 	// ゴールに必要な枚数まで描画
 	if (coinNumber_ > 0) {
 		DrawRemainingCoinCount(1087.5f, 15.0f);
@@ -654,12 +649,11 @@ void GameScene::Draw() {
 		// 残り枚数表示スプライトの描画
 		remainingCoinCountSprite_->Draw();
 	} else {
-	// ゴールの出現を知らせるスプライトの描画
-	goalPostUISprite_->Draw();
+		// ゴールの出現を知らせるスプライトの描画
+		goalPostUISprite_->Draw();
 	}
 	// スプライト描画後処理
 	Sprite::PostDraw();
-
 }
 
 void GameScene::CheckAllCollisions() {
@@ -718,8 +712,6 @@ void GameScene::CheckAllCollisions() {
 				lava_->OnCollision();
 			}
 #endif // DEBUG
-			
-
 		}
 
 		// ==============================
@@ -765,7 +757,6 @@ void GameScene::CheckAllCollisions() {
 				}
 			}
 		}
-
 	}
 #pragma endregion
 }
@@ -781,8 +772,8 @@ void GameScene::DrawRemainingCoinCount(float x, float y) {
 
 		int num = s[i] - '0';
 
-		//int col = num % 5;
-		//int row = num / 5;
+		// int col = num % 5;
+		// int row = num / 5;
 
 		int index = (num == 0) ? 9 : num - 1;
 
