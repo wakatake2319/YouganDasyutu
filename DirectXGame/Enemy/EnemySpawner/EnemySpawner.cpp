@@ -10,7 +10,7 @@ using namespace KamataEngine;
 void EnemySpawner::Initialize(Model* modelEnemy, Camera* camera, MapChipField* mapchipField, std::list<std::unique_ptr<Enemy>>& enemies) {
 	modelEnemy_ = modelEnemy;
 	camera_ = camera;
-	mapchipField_ = mapchipField;
+	mapChipField_ = mapchipField;
 	enemies_ = &enemies;
 }
 void EnemySpawner::LoadEnemySpawnData(const string& filePath) {
@@ -94,7 +94,7 @@ void EnemySpawner::CreateEnemiesFromSpawnData() {
 
 		//newEnemy->Initialize(modelEnemy_, camera_, mapchipField_, Vector3(data.position.x, data.position.y, data.position.z));
 
-		auto newEnemy = enemyFactory_->CreateEnemy(modelEnemy_, camera_, mapchipField_, data.position);
+		auto newEnemy = enemyFactory_->CreateEnemy(modelEnemy_, camera_, mapChipField_, data.position);
 		//newEnemy->SetPosition(data.position);
 		newEnemy->SetMoveVector(data.moveVector);
 

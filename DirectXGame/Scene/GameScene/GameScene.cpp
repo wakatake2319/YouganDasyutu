@@ -14,7 +14,7 @@ void GameScene::Finalize() {
 
 void GameScene::Initialize() {
 	// デバッグカメラの生成
-	debugCamera_ = std::make_unique<DebugCamera>(1280, 720);
+	debugCamera_ = std::make_unique<DebugCamera>(kDebugCameraWidth, kDebugCameraHeight);
 
 	camera_.Initialize();
 
@@ -49,7 +49,7 @@ void GameScene::Initialize() {
 	// プレイヤーのモデル
 	player_model_.reset(Model::CreateFromOBJ("player"));
 	player_attack_model_.reset(Model::CreateFromOBJ("attack_effect"));
-	Vector3 playerPosition = mapChipField_->GetMapChipPositionByIndex(2, 6);
+	Vector3 playerPosition = mapChipField_->GetMapChipPositionByIndex(kPlayerStartX, kPlayerStartY);
 
 	player_->SetMapChipField(mapChipField_.get());
 	player_->Initialize(player_model_.get(), player_attack_model_.get(), &camera_, playerPosition);
@@ -60,7 +60,7 @@ void GameScene::Initialize() {
 	lava_ = std::make_unique<Lava>();
 
 	lava_model_.reset(Model::CreateFromOBJ("lava"));
-	Vector3 lavaPosition = mapChipField_->GetMapChipPositionByIndex(15, 1);
+	Vector3 lavaPosition = mapChipField_->GetMapChipPositionByIndex(kLavaStartX, kLavaStartY);
 	lava_->Initialize(lava_model_.get(), &camera_, lavaPosition);
 #pragma endregion
 
@@ -77,9 +77,10 @@ void GameScene::Initialize() {
 
 	// カメラコントローラーの移動範囲の指定
 	CameraController::Rect cameraArea = {
-	    11.0f, MapChipField::GetNumBlockHorizontal() * MapChipField::kBlockWidth - 12.0f,
-	    6.0f,                                                                     // 下の範囲
-	    MapChipField::GetNumBlockVirtical() * MapChipField::kBlockHeight - 4.0f}; // 上の範囲
+	    kCameraMovableAreaLeft,														// 左の範囲
+	    kCameraMovableAreaRight,													// 右の範囲
+	    kCameraMovableAreaBottom,													// 下の範囲
+	    kCameraMovableAreaTop};													// 上の範囲
 	cameraController_->SetMovableArea(cameraArea);
 #pragma endregion
 
@@ -91,7 +92,7 @@ void GameScene::Initialize() {
 	GenerateGoal();
 #pragma region ゴールの出現を知らせる
 	goalPostUI_ = TextureManager::Load("UI/GoalPost.png");
-	goalPostUISprite_.reset(Sprite::Create(goalPostUI_, Vector2(800.0f, 20.0f)));
+	goalPostUISprite_.reset(Sprite::Create(goalPostUI_, goalPostUIPosition_));
 
 #pragma endregion
 #pragma endregion
@@ -99,14 +100,14 @@ void GameScene::Initialize() {
 #pragma region BGM
 	// BGMの読み込み
 	BGMHandle_ = Audio::GetInstance()->LoadWave("audio/BGM/BGM1.wav");
-	AudioPlayHandle_ = Audio::GetInstance()->PlayWave(BGMHandle_, true, 0.2f);
+	AudioPlayHandle_ = Audio::GetInstance()->PlayWave(BGMHandle_, true, volume_);
 #pragma endregion
 
 #pragma region 壁
 	// 壁の初期化
 	wall_ = std::make_unique<wall>();
 	wall_model_.reset(Model::CreateFromOBJ("wall"));
-	Vector3 wallPosition = mapChipField_->GetMapChipPositionByIndex(0, 99);
+	Vector3 wallPosition = mapChipField_->GetMapChipPositionByIndex(kWallStartX, kWallStartY);
 
 	wall_->Initialize(wall_model_.get(), &camera_, wallPosition);
 #pragma endregion
@@ -116,10 +117,10 @@ void GameScene::Initialize() {
 	GenerateCoins();
 
 	remainingCoinCount_ = TextureManager::Load("UI/RequiredCoins.png");
-	remainingCoinCountSprite_.reset(Sprite::Create(remainingCoinCount_, Vector2(940.0f, 20.0f)));
+	remainingCoinCountSprite_.reset(Sprite::Create(remainingCoinCount_, remainingCoinCountPosition_));
 
 	number_ = TextureManager::Load("UI/Number.png");
-	for (int i = 0; i < 10; i++) {
+	for (int i = 0; i < kCoinSpriteCount; i++) {
 		digits_.push_back(std::unique_ptr<Sprite>(Sprite::Create(number_, {0, 0})));
 	}
 #pragma endregion
@@ -483,11 +484,11 @@ void GameScene::Update() {
 	}
 
 	// プレイヤーがある程度下まで来た場合、溶岩を動かす
-	if (GetWorldPosition(player_->GetWorldTransform()).y < 90.0f) {
+	if (GetWorldPosition(player_->GetWorldTransform()).y < kLavaStartPlayerY) {
 		isLavaMoving_ = true;
 	}
 
-	if (GetWorldPosition(lava_->GetWorldTransform()).y >= 95.5f) {
+	if (GetWorldPosition(lava_->GetWorldTransform()).y >= kFakeLavaStartMovingHeight) {
 		isFakeLavaMoving_ = true;
 	} else {
 		isFakeLavaMoving_ = false;
@@ -521,7 +522,7 @@ void GameScene::Update() {
 	previousGetCoinCount_ = currentGetCoinCount;
 
 	if (isCoinGet_) {
-		isLavaStoppedCounter_ += 1.0f / 60.0f;
+		isLavaStoppedCounter_ += kTimeScale;
 	}
 
 	// 溶岩停止時間の判定
@@ -644,7 +645,7 @@ void GameScene::Draw() {
 
 	// ゴールに必要な枚数まで描画
 	if (coinNumber_ > 0) {
-		DrawRemainingCoinCount(1087.5f, 15.0f);
+		DrawRemainingCoinCount(coinCountPosition_.x, coinCountPosition_.y);
 
 		// 残り枚数表示スプライトの描画
 		remainingCoinCountSprite_->Draw();
@@ -765,7 +766,6 @@ void GameScene::CheckAllCollisions() {
 void GameScene::DrawRemainingCoinCount(float x, float y) {
 	std::string s = std::to_string(coinNumber_);
 
-	float scale = 1.0f;
 	float digitWidth = cellW_ * scale;
 
 	for (int i = 0; i < s.size(); i++) {
@@ -778,7 +778,6 @@ void GameScene::DrawRemainingCoinCount(float x, float y) {
 		int index = (num == 0) ? 9 : num - 1;
 
 		float u = index * cellW_;
-		float v = 0.0f;
 
 		digits_[i]->SetTextureRect({u, v}, {cellW_, cellH_});
 

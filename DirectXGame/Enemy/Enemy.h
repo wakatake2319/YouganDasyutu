@@ -96,7 +96,7 @@ private:
 	// カメラ
 	Camera* camera_ = nullptr;
 	// マップチップフィールド
-	MapChipField* mapchipField_ = nullptr;
+	MapChipField* mapChipField_ = nullptr;
 
 	// 歩行の速さ
 	static inline const float kWalkSpeed = 0.01f;

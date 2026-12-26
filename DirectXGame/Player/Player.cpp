@@ -86,7 +86,7 @@ void Player::BehaviorRootUpdate() {
 
 		// 天井接触による落下開始
 		if (collisionMapInfo.ceilingCollisionFlag) {
-			velocity_.y = 0;
+			velocity_.y = kCeilingCollisionFallStart;
 		}
 
 		// 接地判定
@@ -98,7 +98,7 @@ void Player::BehaviorRootUpdate() {
 		if (turnTimer_ > 0.0f) {
 
 			// タイマーを進める
-			turnTimer_ = std::max(turnTimer_ - (1.0f / 60.0f), 0.0f);
+			turnTimer_ = std::max(turnTimer_ - kTimeScale, 0.0f);
 
 			// 左右の自キャラ角度テーブル
 			float destinationRotationYTable[] = {std::numbers::pi_v<float> / 2.0f, std::numbers::pi_v<float> * 3.0f / 2.0f};
@@ -125,14 +125,11 @@ void Player::BehaviorAttackInitialize() {
 
 void Player::BehaviorAttackUpdate() {
 
-	// 攻撃時に起こる移動
-	const Vector3 attackVelocity = {-0.4f, 0.0f, 0.0f};
-
 	// 攻撃動作用の速度
 	Vector3 velocity{};
 
 	// のけぞり最大角度（ラジアン）
-	const float kRecoilAngle = -std::numbers::pi_v<float> / 12.0f; // 約-15度
+	const float kRecoilAngle = -std::numbers::pi_v<float> / kRecoilAngle_; // 約-15度
 
 	// 予備動作
 	attackParameter_ += 1;
@@ -143,9 +140,9 @@ void Player::BehaviorAttackUpdate() {
 	default: {
 		float t = static_cast<float>(attackParameter_) / kAnticipationTime;
 		float tAttack = static_cast<float>(attackParameter_) / kAnticipationTime;
-		worldTransform_.scale_.z = EaseOut(1.0f, 0.3f, t);
-		worldTransform_.scale_.y = EaseOut(1.0f, 1.6f, t);
-		attackRecoilX_ = EaseOut(0.0f, kRecoilAngle, tAttack);
+		worldTransform_.scale_.z = EaseOut(kAttackPreparation_InitialValue_Scale, kAttackPreparation_changeScaleZ, t);
+		worldTransform_.scale_.y = EaseOut(kAttackPreparation_InitialValue_Scale, kAttackPreparation_changeScaleY, t);
+		attackRecoilX_ = EaseOut(kAttackPreparation_InitialValue_Scale, kRecoilAngle, tAttack);
 
 		// 前進動作へ移行
 		if (attackParameter_ >= kAnticipationTime) {
@@ -169,8 +166,8 @@ void Player::BehaviorAttackUpdate() {
 
 		// 攻撃の更新処理
 		float t = static_cast<float>(attackParameter_) / kActionTime;
-		worldTransform_.scale_.z = EaseOut(0.3f, 1.3f, t);
-		worldTransform_.scale_.y = EaseIn(1.6f, 0.7f, t);
+		worldTransform_.scale_.z = EaseOut(kAttack_InitialValue_ScaleZ, kAttack_changeScaleZ, t);
+		worldTransform_.scale_.y = EaseIn(kAttack_InitialValue_ScaleY, kAttack_changeScaleY, t);
 		// 前進動作へ移行
 		if (attackParameter_ >= kActionTime) {
 			// 攻撃フェーズを前進動作に変更
@@ -186,8 +183,8 @@ void Player::BehaviorAttackUpdate() {
 		float t = static_cast<float>(attackParameter_) / kRecoveryTime;
 		float tAttack = static_cast<float>(attackParameter_) / kRecoveryTime;
 
-		worldTransform_.scale_.z = EaseOut(1.3f, 1.0f, t);
-		worldTransform_.scale_.y = EaseOut(0.7f, 1.0f, t);
+		worldTransform_.scale_.z = EaseOut(kAttack_changeScaleZ, kAttack_changeScaleNone, t);
+		worldTransform_.scale_.y = EaseOut(kAttack_changeScaleY, kAttack_changeScaleNone, t);
 		attackRecoilX_ = EaseOut(kRecoilAngle, 0.0f, tAttack);
 
 		// 通常行動に移行
@@ -236,15 +233,12 @@ void Player::UpdateAttackHitBox() {
 	Vector3 forward = (lrDirection_ == LRDirection::kRight) ? Vector3{1.0f, 0.0f, 0.0f} : Vector3{-1.0f, 0.0f, 0.0f};
 
 	// 目の前に出す距離
-	const float kOffsetX = kWidth / 2.0f + 0.5f;
+	const float kOffsetX = kWidth / 2.0f + kAttackHitBoxOffsetX;
 
 	Vector3 center = worldTransform_.translation_ + forward * kOffsetX;
 
 	// 高さ（胴体〜顔）
-	center.y += kHeight * 0.3f;
-
-	// 判定サイズ
-	Vector3 halfSize = {2.0f, 1.0f, 1.0f};
+	center.y += kHeight * kAttackHitBoxHeightOffsetRatio;
 
 	attackHitBox_.min = {center.x - halfSize.x, center.y - halfSize.y, center.z - halfSize.z};
 	attackHitBox_.max = center + halfSize;
@@ -292,10 +286,10 @@ void Player::InputMove() {
 
 		if (onGround_) {
 			accelerationValue = kAcceleration;
-			attenuationValue = kAtteleration;
+			attenuationValue = kGroundDeceleration;
 		} else {
 			accelerationValue = kAccelerationOnSky;
-			attenuationValue = kAttelerationOnsky;
+			attenuationValue = kAirDeceleration;
 		}
 
 
@@ -365,7 +359,7 @@ void Player::InputMove() {
 			// =========================
 			if (Input::GetInstance()->PushKey(DIK_UP) || Input::GetInstance()->PushKey(DIK_W) && onGround_) {
 				// ジャンプ初速
-				velocity_ += Vector3(0.0f, kJumpAcceleration / 60.0f, 0.0f);
+				velocity_.y +=  kJumpAcceleration * kTimeScale;
 			}
 
 		} else {
@@ -384,9 +378,9 @@ void Player::InputMove() {
 			// =========================
 
 			// 落下速度
-			velocity_ += Vector3(0.0f, -kGravityAcceleration / 60.0f, 0.0f);
+			velocity_ += Vector3(0.0f, -kGravityAcceleration * kTimeScale, 0.0f);
 			// 落下速度の制限
-			velocity_.y = std::max(velocity_.y, -kLimitFallSpeed / 2);
+			velocity_.y = std::max(velocity_.y, -kLimitFallSpeed / kFallSpeedRatio);
 		}
 
 		if (turnTimer_ <= 0.0f) {
@@ -399,7 +393,7 @@ void Player::InputMove() {
 		baseRotationX_ = worldTransform_.rotation_.x;
 	} else {
 		// ゴールした時の重力を無効化する
-		velocity_ = Vector3(0.0f, 0.0f, 0.0f);
+		velocity_ = velocityZero_;
 	}
 }
 
@@ -435,17 +429,17 @@ void Player::MapCollisionUp(CollisionMapInfo& info) {
 
 	// 左上点の当たり判定の設定
 	MapChipField::IndexSet indexSet;
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftTop]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex + 1);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftTop]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex + 1);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
 	}
 	// 右上点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kRightTop]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex + 1);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kRightTop]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex + 1);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
@@ -454,12 +448,12 @@ void Player::MapCollisionUp(CollisionMapInfo& info) {
 	if (hit) {
 		// 現在座標が壁の外か判定
 		MapChipField::IndexSet indexSetNow;
-		indexSetNow = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(0, +kHeight / 2.0f, 0));
+		indexSetNow = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(0, +kHeight / 2.0f, 0));
 		if (indexSetNow.yIndex != indexSet.yIndex) {
 			// めり込みを排除する方向に移動量を設定する
-			indexSet = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(0, +kHeight / 2.0f, 0));
+			indexSet = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(0, +kHeight / 2.0f, 0));
 			// めり込み先のブロック
-			MapChipField::Rect rect = mapchipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
+			MapChipField::Rect rect = mapChipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
 			info.move.y = std::max(0.0f, rect.bottom - worldTransform_.translation_.y - (kHeight / 2.0f + kBlank));
 			info.ceilingCollisionFlag = true;
 		}
@@ -488,17 +482,17 @@ void Player::MapCollisionDown(CollisionMapInfo& info) {
 
 	// 左下点の当たり判定の設定
 	MapChipField::IndexSet indexSet;
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex - 1);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex - 1);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
 	}
 	// 右下点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex - 1);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex - 1);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
@@ -506,13 +500,13 @@ void Player::MapCollisionDown(CollisionMapInfo& info) {
 
 	if (hit) {
 		// めり込みを排除する方向に移動量を設定する
-		indexSet = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(0, -kHeight / 2.0f, 0));
+		indexSet = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(0, -kHeight / 2.0f, 0));
 		MapChipField::IndexSet indexSetNow;
-		indexSetNow = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(0, -kHeight / 2.0f, 0));
+		indexSetNow = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(0, -kHeight / 2.0f, 0));
 		if (indexSetNow.yIndex != indexSet.yIndex) {
 
 			// めり込み先のブロック
-			MapChipField::Rect rect = mapchipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
+			MapChipField::Rect rect = mapChipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
 			info.move.y = std::min(0.0f, rect.top - worldTransform_.translation_.y + (kHeight / 2.0f + kBlank));
 			info.landing = true;
 		}
@@ -546,15 +540,15 @@ void Player::isGround(const CollisionMapInfo& info) {
 				bool hit = false;
 				// 左下点の判定
 				MapChipField::IndexSet indexSet;
-				indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom] + Vector3(0, -kGroundSearchHeight, 0));
-				mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+				indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom] + Vector3(0, -kGroundSearchHeight, 0));
+				mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
 				if (mapChipType == MapChipType::kBlock) {
 					hit = true;
 				}
 
 				// 右下点の判定
-				indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom] + Vector3(0, -kGroundSearchHeight, 0));
-				mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+				indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom] + Vector3(0, -kGroundSearchHeight, 0));
+				mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
 				if (mapChipType == MapChipType::kBlock) {
 					hit = true;
 				}
@@ -610,17 +604,17 @@ void Player::MapCollisionRight(CollisionMapInfo& info) {
 	MapChipField::IndexSet indexSet;
 
 	// 右上点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kRightTop]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex - 1, indexSet.yIndex);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kRightTop]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex - 1, indexSet.yIndex);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
 	}
 	// 右下点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex - 1, indexSet.yIndex);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kRightBottom]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex - 1, indexSet.yIndex);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
@@ -629,12 +623,12 @@ void Player::MapCollisionRight(CollisionMapInfo& info) {
 	if (hit) {
 		// 現在座標が壁の外か判定
 		MapChipField::IndexSet indexSetNow;
-		indexSetNow = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(+kWidth / 2.0f, 0, 0));
+		indexSetNow = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(+kWidth / 2.0f, 0, 0));
 		if (indexSetNow.xIndex != indexSet.xIndex) {
 			// めり込みを排除する方向に移動量を設定する
-			indexSet = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(+kWidth / 2.0f, 0, 0));
+			indexSet = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(+kWidth / 2.0f, 0, 0));
 			// めり込み先のブロック
-			MapChipField::Rect rect = mapchipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
+			MapChipField::Rect rect = mapChipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
 			info.move.x = std::max(0.0f, rect.left - worldTransform_.translation_.x - (kWidth / 2.0f + kBlank));
 			info.wallContact = true;
 		}
@@ -664,17 +658,17 @@ void Player::MapCollisionLeft(CollisionMapInfo& info) {
 	MapChipField::IndexSet indexSet;
 
 	// 左上点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftTop]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex + 1, indexSet.yIndex);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftTop]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex + 1, indexSet.yIndex);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
 	}
 	// 左下点の判定
-	indexSet = mapchipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom]);
-	mapChipType = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
-	mapChipTypeNext = mapchipField_->GetMapChipTypeByIndex(indexSet.xIndex + 1, indexSet.yIndex);
+	indexSet = mapChipField_->GetMapChipIndexSetByPosition(positionsNew[kLeftBottom]);
+	mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
+	mapChipTypeNext = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex + 1, indexSet.yIndex);
 	// 隣接セルがともにブロックであればヒット
 	if (mapChipType == MapChipType::kBlock && mapChipTypeNext != MapChipType::kBlock) {
 		hit = true;
@@ -683,12 +677,12 @@ void Player::MapCollisionLeft(CollisionMapInfo& info) {
 	if (hit) {
 		// 現在座標が壁の外か判定
 		MapChipField::IndexSet indexSetNow;
-		indexSetNow = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(-kWidth / 2.0f, 0, 0));
+		indexSetNow = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + Vector3(-kWidth / 2.0f, 0, 0));
 		if (indexSetNow.xIndex != indexSet.xIndex) {
 			// めり込みを排除する方向に移動量を設定する
-			indexSet = mapchipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(-kWidth / 2.0f, 0, 0));
+			indexSet = mapChipField_->GetMapChipIndexSetByPosition(worldTransform_.translation_ + info.move + Vector3(-kWidth / 2.0f, 0, 0));
 			// めり込み先のブロック
-			MapChipField::Rect rect = mapchipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
+			MapChipField::Rect rect = mapChipField_->GetRectByIndex(indexSet.xIndex, indexSet.yIndex);
 			info.move.x = std::max(0.0f, rect.right - worldTransform_.translation_.x - (kWidth / 2.0f + kBlank));
 			info.wallContact = true;
 		}

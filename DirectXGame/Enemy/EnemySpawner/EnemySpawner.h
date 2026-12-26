@@ -82,7 +82,7 @@ private:
 	int32_t waitTimer_ = 0;
 
 	// マップチップフィールド
-	MapChipField* mapchipField_ = nullptr;
+	MapChipField* mapChipField_ = nullptr;
 	
 	std::string currentEnemyFile_;
 	EnemyFactoryBase* enemyFactory_ = nullptr;

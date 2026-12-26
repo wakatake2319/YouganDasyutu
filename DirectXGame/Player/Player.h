@@ -57,7 +57,7 @@ public:
 	const Vector3& GetVelocity() const { return velocity_; }
 
 	// マップチップフィールド
-	void SetMapChipField(MapChipField* mapchipField) { mapchipField_ = mapchipField; }
+	void SetMapChipField(MapChipField* mapChipField) { mapChipField_ = mapChipField; }
 
 	// AABB取得関数
 	AABB GetAABB();
@@ -127,6 +127,7 @@ private:
 
 	// 速度
 	Vector3 velocity_ = {};
+	static constexpr Vector3 velocityZero_ = {0.0f, 0.0f, 0.0f};
 
 	// ================================
 	// 移動
@@ -134,11 +135,11 @@ private:
 	// 地上慣性移動
 	static inline const float kAcceleration = 0.006f;
 	// 地上減速
-	static inline const float kAtteleration = 0.1f;
+	static inline const float kGroundDeceleration = 0.1f;
 	// 空中慣性移動
 	static inline const float kAccelerationOnSky = 0.003f;
 	// 空中減速
-	static inline const float kAttelerationOnsky = 0.1f;
+	static inline const float kAirDeceleration = 0.1f;
 	// 最大速度
 	static inline const float kLimitRunSpeed = 0.25f;
 	// 空中ジャンプができるか
@@ -151,6 +152,8 @@ private:
 	float accelerationValue;
 	// 地上と空中での減速をまとめるもの
 	float attenuationValue;
+	// 天井接触による落下開始
+	const float kCeilingCollisionFallStart = 0.0f;
 
 
 	// ===============================
@@ -203,7 +206,7 @@ private:
 	Vector3 CornerPosition(const Vector3& center, Corner corner);
 
 	// 当たり判定
-	MapChipField* mapchipField_ = nullptr;
+	MapChipField* mapChipField_ = nullptr;
 
 	// 接地状態の切り替え
 	void isGround(const CollisionMapInfo& info);
@@ -268,5 +271,31 @@ private:
 	// 攻撃時にのけぞる
 	float attackRecoilX_ = 0.0f;
 	float baseRotationX_ = 0.0f;
+	// のけぞる最大角度（ラジアン）
+	const float kRecoilAngle_ = 12.0f; // 約-15度
+	// 攻撃予備動作時のスケール変化
+	const float kAttackPreparation_InitialValue_Scale = 1.0f;
+	const float kAttackPreparation_changeScaleY = 1.6f;
+	const float kAttackPreparation_changeScaleZ = 0.3f;
+	const float kAttackPreparation_changeScaleNone = 0.0f;
+	// 攻撃時のスケール変化
+	const float kAttack_InitialValue_ScaleY = kAttackPreparation_changeScaleY;
+	const float kAttack_InitialValue_ScaleZ = kAttackPreparation_changeScaleZ;
+	const float kAttack_changeScaleY = 0.7f;
+	const float kAttack_changeScaleZ = 1.3f;
+	const float kAttack_changeScaleNone = 1.0f;
+	
+	// 攻撃時に起こる移動
+	const Vector3 attackVelocity = {-0.4f, 0.0f, 0.0f};
+	// 攻撃時に攻撃判定を前にずらす追加距離
+	const float kAttackHitBoxOffsetX = 0.5f;
+	// 攻撃判定の高さをずらす割合
+	const float kAttackHitBoxHeightOffsetRatio = 0.3f;
+	// 判定サイズ
+	const Vector3 halfSize = {2.0f, 1.0f, 1.0f};
 
+	// 60FPSでの時間経過を想定しているので、1/60秒を進める時間として定義する
+	const float kTimeScale = 1.0f / 60.0f;
+	// 落下速度の上限を半分にする
+	const float kFallSpeedRatio = 2.0f;
 };
